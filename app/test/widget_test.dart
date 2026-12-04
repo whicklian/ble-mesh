@@ -1,5 +1,6 @@
 import 'package:ble_mesh/app.dart';
 import 'package:ble_mesh/core/di/service_locator.dart';
+import 'package:ble_mesh/features/mesh/presentation/mesh_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,9 +49,18 @@ void main() {
     // Visit Mesh Lab and run Phase 2 verification
     await tester.tap(find.text('Mesh Lab'));
     await tester.pump(const Duration(milliseconds: 100));
+    await tester.scrollUntilVisible(
+      find.text('PROTOCOL VERIFICATION LAB'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(MeshScreen),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.text('PROTOCOL VERIFICATION LAB'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Phase 2: 500-char 3-Chunk'));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('Phase 2: 500-char 3-Chunk'));
     await _pumpUntilFound(tester, find.textContaining('Phase 2 Chunking OK'));
     expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);

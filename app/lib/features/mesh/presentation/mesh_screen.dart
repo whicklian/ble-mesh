@@ -68,11 +68,16 @@ class MeshScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                MeshRadarView(
-                  selfHintHex: identity.hintHex,
-                  peers: radarPeers,
-                  scanning: t.scanning,
-                  pulseTick: ctrl.pulseTick,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 250, maxWidth: 320),
+                    child: MeshRadarView(
+                      selfHintHex: identity.hintHex,
+                      peers: radarPeers,
+                      scanning: t.scanning,
+                      pulseTick: ctrl.pulseTick,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
