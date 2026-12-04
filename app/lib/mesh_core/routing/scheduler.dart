@@ -121,6 +121,8 @@ class RelayScheduler {
   final Map<String, QueuedRelayPacket> _byKey = <String, QueuedRelayPacket>{};
   final Map<int, Queue<String>> _messageQueues = <int, Queue<String>>{};
   final Queue<int> _roundRobinMessages = Queue<int>();
+  final List<LinkedHashSet<String>> _priorityBuckets =
+      List<LinkedHashSet<String>>.generate(4, (_) => LinkedHashSet<String>());
 
   int totalEnqueued = 0;
   int totalDispatched = 0;
@@ -248,6 +250,7 @@ class RelayScheduler {
   bool remove(String queueId) {
     final removed = _byKey.remove(queueId);
     if (removed == null) return false;
+    _priorityBuckets[removed.priority.clamp(0, 3)].remove(queueId);
     final q = _messageQueues[removed.messageId];
     if (q != null) {
       q.remove(queueId);
@@ -262,10 +265,14 @@ class RelayScheduler {
     _byKey.clear();
     _messageQueues.clear();
     _roundRobinMessages.clear();
+    for (final bucket in _priorityBuckets) {
+      bucket.clear();
+    }
   }
 
   void _insertInternal(QueuedRelayPacket item) {
     _byKey[item.queueId] = item;
+    _priorityBuckets[item.priority.clamp(0, 3)].add(item.queueId);
     var q = _messageQueues[item.messageId];
     if (q == null) {
       q = Queue<String>();
@@ -276,23 +283,16 @@ class RelayScheduler {
   }
 
   bool _evictLowestPriorityOldest({required int incomingPriority}) {
-    QueuedRelayPacket? victim;
-    for (final candidate in _byKey.values) {
-      if (victim == null) {
-        victim = candidate;
-      } else if (candidate.priority < victim.priority) {
-        victim = candidate;
-      } else if (candidate.priority == victim.priority &&
-          candidate.enqueuedAtMs < victim.enqueuedAtMs) {
-        victim = candidate;
+    final limit = incomingPriority.clamp(0, 3);
+    for (var p = 0; p <= limit; p++) {
+      final bucket = _priorityBuckets[p];
+      if (bucket.isNotEmpty) {
+        final victimKey = bucket.first;
+        remove(victimKey);
+        totalEvictedOverflow++;
+        return true;
       }
     }
-    if (victim == null) return false;
-    if (victim.priority > incomingPriority) {
-      return false;
-    }
-    remove(victim.queueId);
-    totalEvictedOverflow++;
-    return true;
+    return false;
   }
 }

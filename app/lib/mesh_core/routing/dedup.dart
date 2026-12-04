@@ -79,7 +79,9 @@ class SeenPacketCache {
     }
 
     if (_entries.length >= maxEntries) {
-      pruneExpired(now);
+      while (_entries.isNotEmpty && _entries.values.first.expiresAtMs <= now) {
+        _entries.remove(_entries.keys.first);
+      }
       while (_entries.length >= maxEntries) {
         _entries.remove(_entries.keys.first);
         totalEvicted++;
