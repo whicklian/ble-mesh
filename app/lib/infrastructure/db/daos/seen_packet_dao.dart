@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../../mesh_core/routing/dedup.dart';
+import '../../../mesh_core/routing/dedup.dart';
 import '../app_database.dart';
 
 /// Persists seen packet tuples (`messageId:chunkIndex`) across app restarts.
