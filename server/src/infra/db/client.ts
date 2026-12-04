@@ -24,7 +24,9 @@ export class DatabaseClient {
   }
 
   async runMigrations(): Promise<void> {
-    const migrationsDir = path.resolve(__dirname, 'migrations');
+    const localMigrations = path.resolve(__dirname, 'migrations');
+    const sourceMigrations = path.resolve(__dirname, '../../../src/infra/db/migrations');
+    const migrationsDir = fs.existsSync(localMigrations) ? localMigrations : sourceMigrations;
     const files = fs
       .readdirSync(migrationsDir)
       .filter((f) => f.endsWith('.sql'))
