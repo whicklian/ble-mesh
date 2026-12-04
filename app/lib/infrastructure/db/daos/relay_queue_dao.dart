@@ -12,31 +12,28 @@ class RelayQueueDao {
   final AppDatabase _appDb;
 
   Future<void> syncQueue(List<QueuedRelayPacket> items) async {
-    await _appDb.db.transaction((txn) async {
-      await txn.delete('relay_queue');
-      if (items.isEmpty) return;
-      final batch = txn.batch();
-      for (final item in items) {
-        batch.insert(
-          'relay_queue',
-          {
-            'queue_id': item.queueId,
-            'message_id': item.messageId,
-            'chunk_index': item.chunkIndex,
-            'packet_bytes': item.rawBytes,
-            'priority': item.priority,
-            'ttl': item.packet.ttl,
-            'hop_count': item.packet.hopCount,
-            'attempts': item.attempts,
-            'max_attempts': item.maxAttempts,
-            'enqueued_at_ms': item.enqueuedAtMs,
-            'next_tx_at_ms': item.nextTxAtMs,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-      await batch.commit(noResult: true);
-    });
+    final batch = _appDb.db.batch();
+    batch.delete('relay_queue');
+    for (final item in items) {
+      batch.insert(
+        'relay_queue',
+        {
+          'queue_id': item.queueId,
+          'message_id': item.messageId,
+          'chunk_index': item.chunkIndex,
+          'packet_bytes': item.rawBytes,
+          'priority': item.priority,
+          'ttl': item.packet.ttl,
+          'hop_count': item.packet.hopCount,
+          'attempts': item.attempts,
+          'max_attempts': item.maxAttempts,
+          'enqueued_at_ms': item.enqueuedAtMs,
+          'next_tx_at_ms': item.nextTxAtMs,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   Future<List<QueuedRelayPacket>> loadAll() async {

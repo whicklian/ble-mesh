@@ -75,6 +75,8 @@ class MeshController extends ChangeNotifier {
       );
 
   bool _attaching = false;
+  bool _ticking = false;
+  bool _disposed = false;
   String? _attachedHintHex;
 
   Future<void> attachIdentity(MeshIdentity identity) async {
@@ -230,7 +232,6 @@ class MeshController extends ChangeNotifier {
       recipientX25519PublicKey: recipientX25519PublicKey,
     );
     await _tickRelay();
-    await _persistState();
     notifyListeners();
     return msgId;
   }
@@ -242,7 +243,6 @@ class MeshController extends ChangeNotifier {
     }
     final msgId = await engine.sendBroadcast(text: text);
     await _tickRelay();
-    await _persistState();
     notifyListeners();
     return msgId;
   }
@@ -258,25 +258,29 @@ class MeshController extends ChangeNotifier {
 
   Future<void> _tickRelay() async {
     final engine = _engine;
-    if (engine == null || engine.relayScheduler.isEmpty) return;
+    if (_disposed || _ticking || engine == null || engine.relayScheduler.isEmpty) return;
+    _ticking = true;
     _advertising = true;
     try {
       final dispatched = await engine.flushRelayQueue(maxFrames: 4);
       if (dispatched > 0) {
         _pulseTick++;
         await _persistState();
-        notifyListeners();
+        if (!_disposed) {
+          notifyListeners();
+        }
       }
     } catch (e) {
       _logger.warn('RELAY', 'Relay flush warning: $e');
     } finally {
       _advertising = false;
+      _ticking = false;
     }
   }
 
   Future<void> _persistState() async {
     final engine = _engine;
-    if (engine == null) return;
+    if (_disposed || engine == null) return;
     await _repository.persistRoutingState(
       relayQueue: engine.relayScheduler.snapshot(),
       seenPackets: engine.seenCache.snapshot(),
@@ -301,6 +305,7 @@ class MeshController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     detach();
     _deliveredController.close();
     super.dispose();

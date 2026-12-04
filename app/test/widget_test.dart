@@ -74,6 +74,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('BATTERY & BLE DUTY-CYCLE MODE'), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() => services.dispose());
   });
 }

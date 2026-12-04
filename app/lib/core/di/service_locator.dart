@@ -133,6 +133,7 @@ class ServiceLocator {
   }
 
   Future<void> dispose() async {
+    await meshController.detach();
     meshController.dispose();
     chatController.dispose();
     onboardingController.dispose();
