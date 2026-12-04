@@ -23,7 +23,7 @@ class ChatRepositoryImpl implements ChatRepository {
             hopCount: r.hopCount,
             chunkTotal: r.chunkTotal,
             encrypted: r.encrypted,
-            verified: r.verified,
+            signatureVerified: r.verified,
             createdAtMs: r.createdAtMs,
           ),
         )
