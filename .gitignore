@@ -1,0 +1,42 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.dart_tool/
+.pub-cache/
+.packages
+
+# Flutter / Android / iOS generated artifacts
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/.gradle/
+app/android/local.properties
+app/android/**/build/
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Flutter.framework
+app/ios/Flutter/Flutter.podspec
+app/ios/Flutter/Generated.xcconfig
+app/ios/Flutter/app.flx
+app/ios/Flutter/app.zip
+app/ios/Flutter/flutter_assets/
+app/ios/ServiceDefinitions.json
+app/ios/Runner/GeneratedPluginRegistrant.*
+*.iml
+*.apk
+*.aab
+*.ipa
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.jks
+*.keystore
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+coverage/
