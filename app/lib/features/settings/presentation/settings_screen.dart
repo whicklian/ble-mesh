@@ -286,7 +286,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 ValueListenableBuilder<int>(
                   valueListenable: widget.logger.revision,
-                  builder: (context, _, __) {
+                  builder: (context, _, _) {
                     final logs = widget.logger.entries.reversed.take(10).toList();
                     if (logs.isEmpty) {
                       return const Text(
