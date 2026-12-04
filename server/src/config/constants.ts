@@ -1,0 +1,8 @@
+export const SERVER_CONSTANTS = {
+  SERVICE_NAME: 'ble-mesh-gateway',
+  API_PREFIX: '/v1',
+  MAX_RELAY_BRIDGE_PACKETS: 512,
+  RELAY_BRIDGE_TTL_MS: 120_000,
+  LATENCY_SAMPLE_WINDOW: 1000,
+  MAX_JSON_BODY_BYTES: '16kb',
+} as const;
