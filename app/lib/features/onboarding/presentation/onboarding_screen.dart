@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       masterSeedHex: _showSeedRestore ? _seedCtrl.text : null,
       publishToDirectory: _publishToDirectory,
     );
-    if (ok && mounted) {
+    if (ok) {
       await widget.onCompleted();
     }
   }
