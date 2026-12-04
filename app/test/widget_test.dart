@@ -16,6 +16,8 @@ void main() {
     expect(find.text('AETHERMESH'), findsOneWidget);
     expect(find.text('Generate Keys & Launch Radio'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Generate Keys & Launch Radio'));
+    await tester.pump();
     await tester.tap(find.text('Generate Keys & Launch Radio'));
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
