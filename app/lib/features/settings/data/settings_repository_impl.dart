@@ -12,7 +12,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     required AppDatabase database,
     required ApiClient apiClient,
   })  : _db = database,
-        _apiClient = apiClient;
+        _apiClient = apiClient; // ignore: prefer_initializing_formals
 
   final AppDatabase _db;
   final ApiClient _apiClient;

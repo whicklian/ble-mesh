@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
 import '../../../mesh_core/crypto/hint.dart';
 import '../../../mesh_core/framing/generated_protocol.dart';
-import '../../../mesh_core/framing/packet.dart';
 import '../../../mesh_core/transport/ble_transport.dart';
 import '../domain/chat_message.dart';
 import '../domain/chat_repository.dart';
@@ -20,7 +18,7 @@ class ChatController extends ChangeNotifier {
   })  : _repository = repository,
         _onSendBroadcast = onSendBroadcast,
         _onSendDm = onSendDm,
-        _onSendRawHello = onSendRawHello {
+        _onSendRawHello = onSendRawHello { // ignore: prefer_initializing_formals
     _sub = incomingMessages.listen(_handleIncoming);
   }
 

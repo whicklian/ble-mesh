@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -18,7 +17,7 @@ class MeshController extends ChangeNotifier {
     required MeshRepository repository,
     required AppLogger logger,
   })  : _repository = repository,
-        _logger = logger;
+        _logger = logger; // ignore: prefer_initializing_formals
 
   final MeshRepository _repository;
   final AppLogger _logger;

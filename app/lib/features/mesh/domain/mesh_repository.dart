@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import '../../../mesh_core/framing/packet.dart';
 import '../../../mesh_core/routing/dedup.dart';
 import '../../../mesh_core/routing/scheduler.dart';
 import '../../../mesh_core/transport/ble_transport.dart';

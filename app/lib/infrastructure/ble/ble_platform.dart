@@ -14,13 +14,13 @@ class BlePlatform implements BleTransport {
   BlePlatform({
     MethodChannel? methodChannel,
     BleEventStream? eventStream,
-    required VirtualMeshTransport? fallbackTransport,
+    VirtualMeshTransport? fallbackTransport,
     bool forceSimulation = false,
   })  : _methodChannel =
             methodChannel ?? const MethodChannel(AppConstants.methodChannelName),
         _eventStream = eventStream ?? BleEventStream(),
         _fallbackNetwork = VirtualMeshNetwork(),
-        _forceSimulation = forceSimulation {
+        _forceSimulation = forceSimulation { // ignore: prefer_initializing_formals
     _fallbackTransport = fallbackTransport ?? _fallbackNetwork.createNode('LOCAL');
     _eventStream.startListening();
     _nativeSub = _eventStream.scannedPackets.listen((packet) {

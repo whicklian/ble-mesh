@@ -9,7 +9,7 @@ class OnboardingController extends ChangeNotifier {
     required IdentityRepository repository,
     required Future<bool> Function() requestBlePermissions,
   })  : _repository = repository,
-        _requestBlePermissions = requestBlePermissions;
+        _requestBlePermissions = requestBlePermissions; // ignore: prefer_initializing_formals
 
   final IdentityRepository _repository;
   final Future<bool> Function() _requestBlePermissions;

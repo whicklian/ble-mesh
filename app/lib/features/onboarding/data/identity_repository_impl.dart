@@ -11,7 +11,7 @@ class IdentityRepositoryImpl implements IdentityRepository {
     required AppDatabase database,
     DirectoryApi? directoryApi,
   })  : _db = database,
-        _directoryApi = directoryApi;
+        _directoryApi = directoryApi; // ignore: prefer_initializing_formals
 
   final AppDatabase _db;
   final DirectoryApi? _directoryApi;
