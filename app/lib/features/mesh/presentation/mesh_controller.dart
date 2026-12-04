@@ -74,16 +74,24 @@ class MeshController extends ChangeNotifier {
         recentBeacons: _beaconsByTag.values.toList(growable: false),
       );
 
-  Future<void> attachIdentity(MeshIdentity identity) async {
-    if (_engine?.identity.hintHex == identity.hintHex) return;
-    await detach();
+  bool _attaching = false;
+  String? _attachedHintHex;
 
-    final engine = MeshNodeEngine(
-      identity: identity,
-      transport: _repository.transport,
-      profile: _profile,
-    );
-    _engine = engine;
+  Future<void> attachIdentity(MeshIdentity identity) async {
+    if (_attachedHintHex == identity.hintHex && (_engine != null || _attaching)) {
+      return;
+    }
+    _attaching = true;
+    _attachedHintHex = identity.hintHex;
+    try {
+      await detach();
+
+      final engine = MeshNodeEngine(
+        identity: identity,
+        transport: _repository.transport,
+        profile: _profile,
+      );
+      _engine = engine;
 
     // Restore persisted store-and-forward queue & seen-packet cache across restarts.
     final (persistedQueue, persistedSeen) = await _repository.loadPersistedRoutingState();
@@ -123,8 +131,11 @@ class MeshController extends ChangeNotifier {
       notifyListeners();
     });
 
-    await startRadio();
-    notifyListeners();
+      await startRadio();
+      notifyListeners();
+    } finally {
+      _attaching = false;
+    }
   }
 
   Future<void> startRadio() async {
@@ -283,6 +294,9 @@ class MeshController extends ChangeNotifier {
     _msgSub = null;
     await _engine?.dispose();
     _engine = null;
+    if (!_attaching) {
+      _attachedHintHex = null;
+    }
   }
 
   @override

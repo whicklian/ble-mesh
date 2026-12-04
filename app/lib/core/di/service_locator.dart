@@ -112,6 +112,13 @@ class ServiceLocator {
       }
     }
 
+    onboardingController.addListener(() {
+      final id = onboardingController.identity;
+      if (id != null) {
+        meshController.attachIdentity(id);
+      }
+    });
+
     return ServiceLocator._(
       logger: logger,
       database: database,
