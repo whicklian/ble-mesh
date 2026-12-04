@@ -1,0 +1,22 @@
+{
+  "description": "Plaintext UTF-8 mesh broadcast fixture after 1 relay hop",
+  "packet": {
+    "magic": 161,
+    "version": 1,
+    "packetType": "broadcast",
+    "encrypted": false,
+    "ttl": 6,
+    "hopCount": 1,
+    "messageId": 1112294658,
+    "chunkIndex": 0,
+    "chunkTotal": 1,
+    "recipientHint": "ffffffff",
+    "codec": "rawUtf8",
+    "priority": 1,
+    "payload": "QUxMIFNUQVRJT05TOiBSZWxheSBzZWN0b3IgQnJhdm8gY2xlYXIu"
+  },
+  "plaintextUtf8": "ALL STATIONS: Relay sector Bravo clear.",
+  "wireHex": "a1120601424c45020001ffffffff2710414c4c2053544154494f4e533a2052656c617920736563746f7220427261766f20636c6561722e1935",
+  "wireBase64": "oRIGAUJMRQIAAf////8nEEFMTCBTVEFUSU9OUzogUmVsYXkgc2VjdG9yIEJyYXZvIGNsZWFyLhk1",
+  "wireByteLength": 57
+}

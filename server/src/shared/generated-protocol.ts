@@ -41,19 +41,21 @@ export const PACKET_OFFSETS = {
   "payload": 16
 } as const;
 
-export enum PacketType {
-  BEACON = 0,
-  DM = 1,
-  BROADCAST = 2,
-  ACK = 3,
-  KEYANNOUNCE = 4,
-}
+export const PacketType = {
+  BEACON: 0,
+  DM: 1,
+  BROADCAST: 2,
+  ACK: 3,
+  KEYANNOUNCE: 4,
+} as const;
+export type PacketType = (typeof PacketType)[keyof typeof PacketType];
 
-export enum PacketCodec {
-  RAWUTF8 = 0,
-  XCHACHA20POLY1305SEALED = 1,
-  ED25519SIGNED = 2,
-}
+export const PacketCodec = {
+  RAWUTF8: 0,
+  XCHACHA20POLY1305SEALED: 1,
+  ED25519SIGNED: 2,
+} as const;
+export type PacketCodec = (typeof PacketCodec)[keyof typeof PacketCodec];
 
 export interface DecodedMeshPacketHeader {
   magic: number;

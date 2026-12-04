@@ -1,0 +1,21 @@
+{
+  "description": "End-to-end encrypted direct message fixture matching crypto vector 0",
+  "packet": {
+    "magic": 161,
+    "version": 1,
+    "packetType": "dm",
+    "encrypted": true,
+    "ttl": 5,
+    "hopCount": 0,
+    "messageId": 1112294657,
+    "chunkIndex": 0,
+    "chunkTotal": 1,
+    "recipientHint": "b7c8f753",
+    "codec": "xchacha20Poly1305Sealed",
+    "priority": 2,
+    "payload": "ew1H2TQn+DERYHgcfHM/2J+IlwrvSQ2KoO4ZpMuKGxRoQcXH3VwIlqXZVMEt0IYBBX+MQ6Q+zI9PcNiGdNCOMD/KXtEChBZcFTFfNyguPE6uQNmLL/qJxx7FRFT6VtP/S/K20HHK/dKGJiqU1PIMU33CXgqRa3y3eNM4Yot09Mu3um2lggxRpGueJlsl/f4/gEz7MVGCZLXuVBOibKimL46fruOuWUD/W+7eKzsIiTstjQqvZkA5Y/6uSIwuhvJ94IYutSAN+DLXhNi+NRy7uNV1Ezf3"
+  },
+  "wireHex": "a1190500424c45010001b7c8f753d5217b0d47d93427f8311160781c7c733fd89f88970aef490d8aa0ee19a4cb8a1b146841c5c7dd5c0896a5d954c12dd08601057f8c43a43ecc8f4f70d88674d08e303fca5ed10284165c15315f37282e3c4eae40d98b2ffa89c71ec54454fa56d3ff4bf2b6d071cafdd286262a94d4f20c537dc25e0a916b7cb778d338628b74f4cbb7ba6da5820c51a46b9e265b25fdfe3f804cfb31518264b5ee5413a26ca8a62f8e9faee3ae5940ff5beede2b3b08893b2d8d0aaf66403963feae488c2e86f27de0862eb5200df832d784d8be351cbbb8d5751337f77b23",
+  "wireBase64": "oRkFAEJMRQEAAbfI91PVIXsNR9k0J/gxEWB4HHxzP9ifiJcK70kNiqDuGaTLihsUaEHFx91cCJal2VTBLdCGAQV/jEOkPsyPT3DYhnTQjjA/yl7RAoQWXBUxXzcoLjxOrkDZiy/6iccexURU+lbT/0vyttBxyv3ShiYqlNTyDFN9wl4KkWt8t3jTOGKLdPTLt7ptpYIMUaRrniZbJf3+P4BM+zFRgmS17lQTomyopi+On67jrllA/1vu3is7CIk7LY0Kr2ZAOWP+rkiMLobyfeCGLrUgDfgy14TYvjUcu7jVdRM393sj",
+  "wireByteLength": 231
+}
