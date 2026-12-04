@@ -40,17 +40,19 @@ export const PROTOCOL_CONSTANTS = {
 
 export const PACKET_OFFSETS = ${JSON.stringify(p.offsets, null, 2)} as const;
 
-export enum PacketType {
+export const PacketType = {
 ${Object.entries(p.packetTypes)
-  .map(([k, v]) => `  ${k.toUpperCase()} = ${v},`)
+  .map(([k, v]) => `  ${k.toUpperCase()}: ${v},`)
   .join('\n')}
-}
+} as const;
+export type PacketType = (typeof PacketType)[keyof typeof PacketType];
 
-export enum PacketCodec {
+export const PacketCodec = {
 ${Object.entries(p.codecs)
-  .map(([k, v]) => `  ${k.toUpperCase()} = ${v},`)
+  .map(([k, v]) => `  ${k.toUpperCase()}: ${v},`)
   .join('\n')}
-}
+} as const;
+export type PacketCodec = (typeof PacketCodec)[keyof typeof PacketCodec];
 
 export interface DecodedMeshPacketHeader {
   magic: number;
