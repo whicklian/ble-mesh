@@ -17,8 +17,8 @@ class MeshRepositoryImpl implements MeshRepository {
     required BlePlatform blePlatform,
     required RelayQueueDao relayQueueDao,
     required SeenPacketDao seenPacketDao,
-  })  : _blePlatform = blePlatform,
-        _relayQueueDao = relayQueueDao,
+  })  : _blePlatform = blePlatform, // ignore: prefer_initializing_formals
+        _relayQueueDao = relayQueueDao, // ignore: prefer_initializing_formals
         _seenPacketDao = seenPacketDao; // ignore: prefer_initializing_formals
 
   final BlePlatform _blePlatform;

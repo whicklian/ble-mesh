@@ -15,9 +15,9 @@ class ChatController extends ChangeNotifier {
     required Future<int> Function(String text) onSendBroadcast,
     required Future<int> Function(String plaintext, Uint8List recipientPk) onSendDm,
     required Future<void> Function() onSendRawHello,
-  })  : _repository = repository,
-        _onSendBroadcast = onSendBroadcast,
-        _onSendDm = onSendDm,
+  })  : _repository = repository, // ignore: prefer_initializing_formals
+        _onSendBroadcast = onSendBroadcast, // ignore: prefer_initializing_formals
+        _onSendDm = onSendDm, // ignore: prefer_initializing_formals
         _onSendRawHello = onSendRawHello { // ignore: prefer_initializing_formals
     _sub = incomingMessages.listen(_handleIncoming);
   }

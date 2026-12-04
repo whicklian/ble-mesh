@@ -16,7 +16,7 @@ class MeshController extends ChangeNotifier {
   MeshController({
     required MeshRepository repository,
     required AppLogger logger,
-  })  : _repository = repository,
+  })  : _repository = repository, // ignore: prefer_initializing_formals
         _logger = logger; // ignore: prefer_initializing_formals
 
   final MeshRepository _repository;
