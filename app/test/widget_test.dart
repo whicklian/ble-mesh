@@ -1,30 +1,56 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:ble_mesh/app.dart';
+import 'package:ble_mesh/core/di/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ble_mesh/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Onboarding creates identity and navigates across Comms, Contacts, Mesh Lab, and Radio', (tester) async {
+    final services = await ServiceLocator.bootstrap(
+      inMemoryDb: true,
+      forceSimulation: true,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(AetherMeshApp(services: services));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('AETHERMESH'), findsOneWidget);
+    expect(find.text('Generate Keys & Launch Radio'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Generate Keys & Launch Radio'));
+    await tester.pumpAndSettle();
+
+    // Main app shell appears with 4 navigation tabs
+    expect(find.text('RANGER-01'), findsOneWidget);
+    expect(find.text('Comms'), findsOneWidget);
+    expect(find.text('Contacts'), findsOneWidget);
+    expect(find.text('Mesh Lab'), findsOneWidget);
+    expect(find.text('Radio'), findsOneWidget);
+
+    // Send a broadcast message in Comms tab
+    await tester.enterText(find.byType(TextField).first, 'Beacon test over BLE');
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Beacon test over BLE'), findsOneWidget);
+
+    // Visit Mesh Lab and run Phase 2 verification
+    await tester.tap(find.text('Mesh Lab'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROTOCOL VERIFICATION LAB'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Phase 2: 500-char 3-Chunk'));
+    await tester.tap(find.text('Phase 2: 500-char 3-Chunk'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);
+
+    // Visit Contacts & Radio tabs
+    await tester.tap(find.text('Contacts'));
+    await tester.pumpAndSettle();
+    expect(find.text('My QR'), findsOneWidget);
+
+    await tester.tap(find.text('Radio'));
+    await tester.pumpAndSettle();
+    expect(find.text('BATTERY & BLE DUTY-CYCLE MODE'), findsOneWidget);
+
+    await services.dispose();
   });
 }
