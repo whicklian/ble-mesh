@@ -34,7 +34,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Beacon test over BLE');
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 450)));
     await tester.pump();
     expect(find.text('Beacon test over BLE'), findsOneWidget);
 

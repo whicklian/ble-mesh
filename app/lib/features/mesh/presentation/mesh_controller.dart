@@ -229,8 +229,8 @@ class MeshController extends ChangeNotifier {
       plaintext: plaintext,
       recipientX25519PublicKey: recipientX25519PublicKey,
     );
-    await _persistState();
     await _tickRelay();
+    await _persistState();
     notifyListeners();
     return msgId;
   }
@@ -241,8 +241,8 @@ class MeshController extends ChangeNotifier {
       throw StateError('Mesh identity not initialized');
     }
     final msgId = await engine.sendBroadcast(text: text);
-    await _persistState();
     await _tickRelay();
+    await _persistState();
     notifyListeners();
     return msgId;
   }
