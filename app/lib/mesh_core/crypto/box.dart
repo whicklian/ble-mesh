@@ -94,6 +94,7 @@ abstract final class MeshCryptoBox {
   static Future<Uint8List> openRaw({
     required Uint8List sealedBytes,
     required SimpleKeyPair recipientKeyPair,
+    Uint8List? recipientPublicKey,
   }) async {
     if (sealedBytes.length < rawBoxOverheadBytes) {
       throw const MeshCryptoException('Sealed box shorter than 48-byte minimum');
@@ -103,7 +104,8 @@ abstract final class MeshCryptoBox {
     final macBytes = sealedBytes.sublist(sealedBytes.length - 16);
     final cipherText = sealedBytes.sublist(32, sealedBytes.length - 16);
 
-    final recipientPk = Uint8List.fromList((await recipientKeyPair.extractPublicKey()).bytes);
+    final recipientPk = recipientPublicKey ??
+        Uint8List.fromList((await recipientKeyPair.extractPublicKey()).bytes);
     final shared = await _x25519.sharedSecretKey(
       keyPair: recipientKeyPair,
       remotePublicKey: SimplePublicKey(ephPkBytes, type: KeyPairType.x25519),
@@ -185,6 +187,7 @@ abstract final class MeshCryptoBox {
     final inner = await openRaw(
       sealedBytes: sealedBytes,
       recipientKeyPair: recipient.x25519KeyPair,
+      recipientPublicKey: recipient.x25519PublicKey,
     );
     if (inner.length < 1 + 32 + 32 + 4 + 2 + 64) {
       throw const MeshCryptoException('Malformed inner message envelope');
