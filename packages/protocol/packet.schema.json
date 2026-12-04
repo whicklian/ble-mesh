@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blemash.local/schemas/packet.schema.json",
+  "title": "BLE Advertising Mesh Binary Packet Protocol",
+  "version": 1,
+  "type": "object",
+  "required": [
+    "magic",
+    "version",
+    "packetType",
+    "encrypted",
+    "ttl",
+    "hopCount",
+    "messageId",
+    "chunkIndex",
+    "chunkTotal",
+    "recipientHint",
+    "codec",
+    "priority",
+    "payload"
+  ],
+  "properties": {
+    "magic": {
+      "type": "integer",
+      "const": 161,
+      "description": "Protocol magic byte 0xA1"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15,
+      "default": 1
+    },
+    "packetType": {
+      "type": "string",
+      "enum": ["beacon", "dm", "broadcast", "ack", "keyAnnounce"]
+    },
+    "encrypted": {
+      "type": "boolean"
+    },
+    "ttl": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15,
+      "default": 5
+    },
+    "hopCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15,
+      "default": 0
+    },
+    "messageId": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "chunkIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 254
+    },
+    "chunkTotal": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255
+    },
+    "recipientHint": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}$",
+      "description": "4-byte truncated SHA-256 of recipient X25519 public key (FFFFFFFF for broadcast)"
+    },
+    "codec": {
+      "type": "string",
+      "enum": ["rawUtf8", "xchacha20Poly1305Sealed", "ed25519Signed"]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1
+    },
+    "payload": {
+      "type": "string",
+      "description": "Base64-encoded packet payload bytes (0..233 bytes)"
+    }
+  },
+  "x-protocol": {
+    "companyId": 65535,
+    "companyIdHex": "0xFFFF",
+    "magicByte": 161,
+    "magicByteHex": "0xA1",
+    "protocolVersion": 1,
+    "rawBeaconVersion": 0,
+    "rawBeaconLength": 16,
+    "headerBytes": 16,
+    "trailerBytes": 2,
+    "overheadBytes": 18,
+    "minV1PacketBytes": 18,
+    "maxPayloadBytes": 233,
+    "maxPacketBytes": 251,
+    "legacyMaxManufacturerPayloadBytes": 27,
+    "legacyMaxChunkPayloadBytes": 9,
+    "defaultChunkSizeBytes": 180,
+    "defaultTtl": 5,
+    "maxTtl": 15,
+    "hintBytes": 4,
+    "publicKeyBytes": 32,
+    "broadcastHintHex": "ffffffff",
+    "replayWindowMs": 300000,
+    "maxRelayQueueSize": 256,
+    "maxSeenCacheSize": 4096,
+    "packetTypes": {
+      "beacon": 0,
+      "dm": 1,
+      "broadcast": 2,
+      "ack": 3,
+      "keyAnnounce": 4
+    },
+    "codecs": {
+      "rawUtf8": 0,
+      "xchacha20Poly1305Sealed": 1,
+      "ed25519Signed": 2
+    },
+    "offsets": {
+      "magic": 0,
+      "versionFlags": 1,
+      "ttl": 2,
+      "hopCount": 3,
+      "messageId": 4,
+      "chunkIndex": 8,
+      "chunkTotal": 9,
+      "recipientHint": 10,
+      "payloadLength": 14,
+      "codecFlags": 15,
+      "payload": 16
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@ble-mesh/protocol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared binary packet protocol schema, codegen, and test fixtures for BLE Advertising Mesh",
+  "scripts": {
+    "codegen": "node --experimental-strip-types codegen/generate-dart.ts && node --experimental-strip-types codegen/generate-ts.ts"
+  }
+}
