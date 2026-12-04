@@ -55,7 +55,7 @@ void main() {
       scrollable: find.descendant(
         of: find.byType(MeshScreen),
         matching: find.byType(Scrollable),
-      ),
+      ).first,
     );
     expect(find.text('PROTOCOL VERIFICATION LAB'), findsOneWidget);
 
