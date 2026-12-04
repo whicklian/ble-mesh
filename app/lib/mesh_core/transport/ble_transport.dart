@@ -2,8 +2,16 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../crypto/box.dart';
+import '../crypto/hint.dart';
+import '../crypto/identity.dart';
+import '../framing/chunker.dart';
 import '../framing/generated_protocol.dart';
+import '../framing/packet.dart';
+import '../framing/serializer.dart';
+import '../routing/dedup.dart';
 import '../routing/scheduler.dart';
+import '../routing/ttl.dart';
 
 /// Hardware or simulated BLE adapter capabilities.
 class BleCapabilities {
@@ -222,15 +230,6 @@ class VirtualMeshTransport implements BleTransport {
     await _controller.close();
   }
 }
-
-import '../crypto/box.dart';
-import '../crypto/hint.dart';
-import '../crypto/identity.dart';
-import '../framing/chunker.dart';
-import '../framing/packet.dart';
-import '../framing/serializer.dart';
-import '../routing/dedup.dart';
-import '../routing/ttl.dart';
 
 /// Discovered Phase 1 raw BLE beacon or v1 presence ping.
 class DiscoveredBeacon {
