@@ -3,6 +3,14 @@ import 'package:ble_mesh/core/di/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  }
+}
+
 void main() {
   testWidgets('Onboarding creates identity and navigates across Comms, Contacts, Mesh Lab, and Radio', (tester) async {
     final services = await tester.runAsync(
@@ -19,9 +27,7 @@ void main() {
     await tester.ensureVisible(find.text('Generate Keys & Launch Radio'));
     await tester.pump();
     await tester.tap(find.text('Generate Keys & Launch Radio'));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
-    await tester.pump();
+    await _pumpUntilFound(tester, find.text('RANGER-01'));
 
     // Main app shell appears with 4 navigation tabs
     expect(find.text('RANGER-01'), findsOneWidget);
@@ -30,12 +36,13 @@ void main() {
     expect(find.text('Mesh Lab'), findsOneWidget);
     expect(find.text('Radio'), findsOneWidget);
 
+    // Wait briefly for MeshController attachIdentity async DB load before sending
+    await _pumpUntilFound(tester, find.text('RX ACTIVE'));
+
     // Send a broadcast message in Comms tab
     await tester.enterText(find.byType(TextField).first, 'Beacon test over BLE');
     await tester.tap(find.byIcon(Icons.send_rounded));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 450)));
-    await tester.pump();
+    await _pumpUntilFound(tester, find.text('Beacon test over BLE'));
     expect(find.text('Beacon test over BLE'), findsOneWidget);
 
     // Visit Mesh Lab and run Phase 2 verification
@@ -45,9 +52,7 @@ void main() {
 
     await tester.ensureVisible(find.text('Phase 2: 500-char 3-Chunk'));
     await tester.tap(find.text('Phase 2: 500-char 3-Chunk'));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-    await tester.pump();
+    await _pumpUntilFound(tester, find.textContaining('Phase 2 Chunking OK'));
     expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);
 
     // Visit Contacts & Radio tabs
