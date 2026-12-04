@@ -55,8 +55,8 @@ const content = `// GENERATED CODE - DO NOT MODIFY BY HAND.
 
 /// Shared protocol constants generated from \`packet.schema.json\`.
 abstract final class ProtocolConstants {
-  static const int companyId = 0x${p.companyId.toRadixString(16).toUpperCase().padStart(4, '0')};
-  static const int magicByte = 0x${p.magicByte.toRadixString(16).toUpperCase().padStart(2, '0')};
+  static const int companyId = 0x${p.companyId.toString(16).toUpperCase().padStart(4, '0')};
+  static const int magicByte = 0x${p.magicByte.toString(16).toUpperCase().padStart(2, '0')};
   static const int protocolVersion = ${p.protocolVersion};
   static const int rawBeaconVersion = ${p.rawBeaconVersion};
   static const int rawBeaconLength = ${p.rawBeaconLength};

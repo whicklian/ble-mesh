@@ -14,8 +14,8 @@ const content = `// GENERATED CODE - DO NOT MODIFY BY HAND.
 // Regenerate via: cd packages/protocol && npm run codegen
 
 export const PROTOCOL_CONSTANTS = {
-  COMPANY_ID: 0x${p.companyId.toRadixString(16).toUpperCase().padStart(4, '0')},
-  MAGIC_BYTE: 0x${p.magicByte.toRadixString(16).toUpperCase().padStart(2, '0')},
+  COMPANY_ID: 0x${p.companyId.toString(16).toUpperCase().padStart(4, '0')},
+  MAGIC_BYTE: 0x${p.magicByte.toString(16).toUpperCase().padStart(2, '0')},
   PROTOCOL_VERSION: ${p.protocolVersion},
   RAW_BEACON_VERSION: ${p.rawBeaconVersion},
   RAW_BEACON_LENGTH: ${p.rawBeaconLength},
