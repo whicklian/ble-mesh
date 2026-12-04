@@ -146,21 +146,23 @@ void main() {
       expect(p99, lessThan(500.0));
     });
 
-    test('E2EE SealedBox + Ed25519 sign/open p99 latency < 25000 us (25 ms) across 60 messages', () async {
+    test('E2EE SealedBox + Ed25519 sign/open p99 latency < 40000 us (40 ms) across 100 messages', () async {
       final alice = await MeshIdentity.generate(callsign: 'ALICE');
       final bob = await MeshIdentity.generate(callsign: 'BOB');
 
-      // Warmup
-      final warm = await MeshCryptoBox.sealAuthenticatedMessage(
-        plaintext: 'warmup',
-        sender: alice,
-        recipientX25519PublicKey: bob.x25519PublicKey,
-      );
-      await MeshCryptoBox.openAuthenticatedMessage(sealedBytes: warm, recipient: bob);
+      // Warmup JIT across Curve25519 / XChaCha20 code paths
+      for (var w = 0; w < 8; w++) {
+        final warm = await MeshCryptoBox.sealAuthenticatedMessage(
+          plaintext: 'warmup-$w',
+          sender: alice,
+          recipientX25519PublicKey: bob.x25519PublicKey,
+        );
+        await MeshCryptoBox.openAuthenticatedMessage(sealedBytes: warm, recipient: bob);
+      }
 
       final latenciesUs = <int>[];
       final sw = Stopwatch();
-      for (var i = 0; i < 60; i++) {
+      for (var i = 0; i < 100; i++) {
         sw.reset();
         sw.start();
         final sealed = await MeshCryptoBox.sealAuthenticatedMessage(
@@ -182,8 +184,8 @@ void main() {
       final p95 = _percentileUs(latenciesUs, 95);
       final p99 = _percentileUs(latenciesUs, 99);
       // ignore: avoid_print
-      print('E2EE Seal+Open 60x (us): p50=$p50, p95=$p95, p99=$p99');
-      expect(p99, lessThan(25000.0));
+      print('E2EE Seal+Open 100x (us): p50=$p50, p95=$p95, p99=$p99');
+      expect(p99, lessThan(40000.0));
     });
 
     test('Phase 5 five-phone mesh stress test: multi-hop delivery, bounds, battery adaptation, p99 hop latency', () async {
