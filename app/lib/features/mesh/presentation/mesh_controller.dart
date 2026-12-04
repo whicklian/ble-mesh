@@ -77,6 +77,7 @@ class MeshController extends ChangeNotifier {
   bool _attaching = false;
   bool _ticking = false;
   bool _disposed = false;
+  Future<void>? _activeTick;
   String? _attachedHintHex;
 
   Future<void> attachIdentity(MeshIdentity identity) async {
@@ -261,20 +262,27 @@ class MeshController extends ChangeNotifier {
     if (_disposed || _ticking || engine == null || engine.relayScheduler.isEmpty) return;
     _ticking = true;
     _advertising = true;
-    try {
-      final dispatched = await engine.flushRelayQueue(maxFrames: 4);
-      if (dispatched > 0) {
-        _pulseTick++;
-        await _persistState();
-        if (!_disposed) {
-          notifyListeners();
+    final op = () async {
+      try {
+        final dispatched = await engine.flushRelayQueue(maxFrames: 4);
+        if (dispatched > 0 && !_disposed) {
+          _pulseTick++;
+          await _persistState();
+          if (!_disposed) {
+            notifyListeners();
+          }
         }
+      } catch (e) {
+        _logger.warn('RELAY', 'Relay flush warning: $e');
+      } finally {
+        _advertising = false;
+        _ticking = false;
       }
-    } catch (e) {
-      _logger.warn('RELAY', 'Relay flush warning: $e');
-    } finally {
-      _advertising = false;
-      _ticking = false;
+    }();
+    _activeTick = op;
+    await op;
+    if (identical(_activeTick, op)) {
+      _activeTick = null;
     }
   }
 
@@ -290,6 +298,7 @@ class MeshController extends ChangeNotifier {
   Future<void> detach() async {
     _relayTimer?.cancel();
     _relayTimer = null;
+    await _activeTick;
     await _beaconSub?.cancel();
     await _headerSub?.cancel();
     await _msgSub?.cancel();
