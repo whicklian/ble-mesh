@@ -14,7 +14,7 @@ class BlePlatform implements BleTransport {
   BlePlatform({
     MethodChannel? methodChannel,
     BleEventStream? eventStream,
-    VirtualMeshTransport? fallbackTransport,
+    required VirtualMeshTransport? fallbackTransport,
     bool forceSimulation = false,
   })  : _methodChannel =
             methodChannel ?? const MethodChannel(AppConstants.methodChannelName),
