@@ -18,6 +18,8 @@ import 'package:ble_mesh/mesh_core/transport/ble_transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('SQLite Persistence, Restart Survival, & Architecture Rules', () {
     test('Relay queue and seen-packet dedup survive simulated app restart via SQLite DAOs', () async {
       final tmpDir = Directory.systemTemp.createTempSync('ble_mesh_db_');

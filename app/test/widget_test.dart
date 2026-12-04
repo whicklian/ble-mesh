@@ -34,15 +34,15 @@ void main() {
 
     // Visit Mesh Lab and run Phase 2 verification
     await tester.tap(find.text('Mesh Lab'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('PROTOCOL VERIFICATION LAB'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Phase 2: 500-char 3-Chunk'));
     await tester.tap(find.text('Phase 2: 500-char 3-Chunk'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);
 
-    // Visit Contacts & Radio tabs
+    // Visit Contacts & Radio tabs (radar ticker automatically paused via TickerMode)
     await tester.tap(find.text('Contacts'));
     await tester.pumpAndSettle();
     expect(find.text('My QR'), findsOneWidget);

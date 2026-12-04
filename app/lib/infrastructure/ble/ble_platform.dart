@@ -22,7 +22,9 @@ class BlePlatform implements BleTransport {
         _fallbackNetwork = VirtualMeshNetwork(),
         _forceSimulation = forceSimulation { // ignore: prefer_initializing_formals
     _fallbackTransport = fallbackTransport ?? _fallbackNetwork.createNode('LOCAL');
-    _eventStream.startListening();
+    if (!forceSimulation) {
+      _eventStream.startListening();
+    }
     _nativeSub = _eventStream.scannedPackets.listen((packet) {
       if (!_useSimulation && !_packetController.isClosed) {
         _packetController.add(packet);

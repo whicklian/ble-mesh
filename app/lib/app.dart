@@ -150,7 +150,10 @@ class _RootShellState extends State<_RootShell> {
               setState(() => _tabIndex = 0);
             },
           ),
-          MeshScreen(identity: identity),
+          TickerMode(
+            enabled: _tabIndex == 2,
+            child: MeshScreen(identity: identity),
+          ),
           SettingsScreen(
             identity: identity,
             logger: widget.services.logger,

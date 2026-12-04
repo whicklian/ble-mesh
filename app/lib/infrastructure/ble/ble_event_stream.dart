@@ -49,6 +49,8 @@ class BleEventStream {
       );
     } on MissingPluginException {
       // Expected on non-mobile targets (Linux desktop, web, pure VM tests).
+    } catch (_) {
+      // Also handles unit tests without ServicesBinding initialized.
     }
   }
 
