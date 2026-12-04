@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 
 describe('Server P99 Latency SLA Benchmarks', () => {
-  it('maintains p99 < 15ms across directory register/lookup, packet validation, and health endpoints under concurrent load', async () => {
+  it('maintains p99 < 10ms server-side (< 35ms client e2e) across directory register/lookup, packet validation, and health endpoints under concurrent load', async () => {
     const env = loadEnv({
       NODE_ENV: 'test',
       RATE_LIMIT_MAX_REQUESTS: '100000',
