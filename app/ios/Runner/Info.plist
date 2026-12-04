@@ -7,7 +7,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ble Mesh</string>
+	<string>AetherMesh</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>AetherMesh uses Bluetooth Low Energy advertising to exchange encrypted offline messages with nearby devices.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>AetherMesh broadcasts encrypted BLE advertising frames to relay peer messages offline.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>AetherMesh scans contact QR codes to verify public keys offline.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
