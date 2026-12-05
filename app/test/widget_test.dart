@@ -65,10 +65,20 @@ void main() {
     await _pumpUntilFound(tester, find.textContaining('Phase 2 Chunking OK'));
     expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);
 
-    // Visit Contacts & Radio tabs
+    // Visit Contacts & Radio tabs, plus Hint Lookup dialog lifecycle
     await tester.tap(find.text('Contacts'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('My QR'), findsOneWidget);
+
+    await tester.tap(find.text('Hint Lookup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lookup by 4-Byte Hint'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '52debaaa');
+    await tester.enterText(find.byType(TextField).last, 'ALPHA-01');
+    await tester.tap(find.text('Resolve'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Radio'));
     await tester.pump(const Duration(milliseconds: 100));

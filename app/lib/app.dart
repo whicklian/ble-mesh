@@ -158,7 +158,12 @@ class _RootShellState extends State<_RootShell> {
             identity: identity,
             logger: widget.services.logger,
             onDutyProfileChanged: mesh.setDutyProfile,
-            onForegroundServiceChanged: mesh.setForegroundService,
+            onForegroundServiceChanged: (enabled) async {
+              await mesh.setForegroundService(enabled);
+              if (enabled && !mesh.telemetry.foregroundActive) {
+                await widget.services.settingsController.setForegroundService(false);
+              }
+            },
             onWipeIdentity: () async {
               await mesh.detach();
               await onboarding.wipeIdentity();
