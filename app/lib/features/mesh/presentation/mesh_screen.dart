@@ -67,6 +67,27 @@ class MeshScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (!t.capabilities.isSimulated && (!t.hasPermissions || !t.capabilities.bluetoothEnabled)) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (!t.hasPermissions)
+                        FilledButton.tonalIcon(
+                          onPressed: ctrl.requestPermissionsAndStart,
+                          icon: const Icon(Icons.security_rounded, size: 16),
+                          label: const Text('Grant BLE Permissions'),
+                        ),
+                      if (!t.capabilities.bluetoothEnabled)
+                        FilledButton.icon(
+                          onPressed: ctrl.requestEnableBluetooth,
+                          icon: const Icon(Icons.bluetooth_rounded, size: 16),
+                          label: const Text('Turn On Bluetooth'),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Center(
                   child: ConstrainedBox(

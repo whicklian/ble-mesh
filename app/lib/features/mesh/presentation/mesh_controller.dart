@@ -27,6 +27,7 @@ class MeshController extends ChangeNotifier {
   StreamSubscription<DiscoveredBeacon>? _beaconSub;
   StreamSubscription<PacketHeaderView>? _headerSub;
   StreamSubscription<DeliveredMeshMessage>? _msgSub;
+  StreamSubscription<bool>? _btSub;
 
   final StreamController<DeliveredMeshMessage> _deliveredController =
       StreamController<DeliveredMeshMessage>.broadcast();
@@ -123,16 +124,28 @@ class MeshController extends ChangeNotifier {
       notifyListeners();
     });
 
-    _msgSub = engine.deliveredMessages.listen((msg) {
-      if (!_deliveredController.isClosed) {
-        _deliveredController.add(msg);
-      }
-      _logger.info(
-        'MESH',
-        'Assembled ${msg.packetType.name} msgId=0x${msg.messageId.toRadixString(16)} hops=${msg.hopCount} encrypted=${msg.encrypted}',
-      );
-      notifyListeners();
-    });
+      _msgSub = engine.deliveredMessages.listen((msg) {
+        if (!_deliveredController.isClosed) {
+          _deliveredController.add(msg);
+        }
+        _logger.info(
+          'MESH',
+          'Assembled ${msg.packetType.name} msgId=0x${msg.messageId.toRadixString(16)} hops=${msg.hopCount} encrypted=${msg.encrypted}',
+        );
+        notifyListeners();
+      });
+
+      _btSub = _repository.bluetoothStateChanges.listen((enabled) async {
+        _capabilities = await _repository.getCapabilities();
+        _logger.info('BLE', 'Bluetooth state changed: ${enabled ? "ON" : "OFF"}');
+        if (enabled && !_scanning) {
+          await startRadio();
+        } else if (!enabled && _scanning) {
+          _scanning = false;
+          _advertising = false;
+        }
+        notifyListeners();
+      });
 
       await startRadio();
       notifyListeners();
@@ -184,13 +197,42 @@ class MeshController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> requestPermissionsAndStart() async {
+    _hasPermissions = await _repository.requestPermissions();
+    _capabilities = await _repository.getCapabilities();
+    if (_hasPermissions) {
+      await startRadio();
+    }
+    notifyListeners();
+  }
+
+  Future<void> requestEnableBluetooth() async {
+    if (!_hasPermissions) {
+      await requestPermissionsAndStart();
+    }
+    final ok = await _repository.requestEnableBluetooth();
+    _capabilities = await _repository.getCapabilities();
+    if (ok) {
+      await startRadio();
+    }
+    notifyListeners();
+  }
+
   Future<void> setForegroundService(bool enabled) async {
-    _foregroundActive = enabled;
-    await _repository.setForegroundServiceEnabled(
-      enabled,
-      statusBody:
-          'Mode: ${_profile.label} · Relay queue: ${_engine?.relayScheduler.length ?? 0}',
-    );
+    if (enabled && !_hasPermissions) {
+      _hasPermissions = await _repository.requestPermissions();
+    }
+    try {
+      await _repository.setForegroundServiceEnabled(
+        enabled,
+        statusBody:
+            'Mode: ${_profile.label} · Relay queue: ${_engine?.relayScheduler.length ?? 0}',
+      );
+      _foregroundActive = enabled;
+    } catch (e) {
+      _foregroundActive = false;
+      _logger.warn('FGS', 'Foreground service error: $e');
+    }
     notifyListeners();
   }
 
@@ -302,9 +344,11 @@ class MeshController extends ChangeNotifier {
     await _beaconSub?.cancel();
     await _headerSub?.cancel();
     await _msgSub?.cancel();
+    await _btSub?.cancel();
     _beaconSub = null;
     _headerSub = null;
     _msgSub = null;
+    _btSub = null;
     await _engine?.dispose();
     _engine = null;
     if (!_attaching) {
