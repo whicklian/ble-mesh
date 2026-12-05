@@ -1,10 +1,14 @@
 package com.blemash
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -34,7 +38,8 @@ class BleMeshPlugin :
     MethodChannel.MethodCallHandler,
     EventChannel.StreamHandler,
     ActivityAware,
-    PluginRegistry.RequestPermissionsResultListener {
+    PluginRegistry.RequestPermissionsResultListener,
+    PluginRegistry.ActivityResultListener {
 
     private lateinit var context: Context
     private lateinit var methodChannel: MethodChannel
@@ -43,9 +48,27 @@ class BleMeshPlugin :
     private var activity: Activity? = null
     private var activityBinding: ActivityPluginBinding? = null
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var pendingBluetoothEnableResult: MethodChannel.Result? = null
+    private var btReceiverRegistered = false
 
     private lateinit var advertiser: BleAdvertiser
     private lateinit var scanner: BleScanner
+
+    private val bluetoothStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            if (intent?.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
+                val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
+                if (state == BluetoothAdapter.STATE_ON || state == BluetoothAdapter.STATE_OFF) {
+                    eventSink?.success(
+                        mapOf(
+                            "type" to "bluetoothState",
+                            "enabled" to (state == BluetoothAdapter.STATE_ON),
+                        )
+                    )
+                }
+            }
+        }
+    }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -95,6 +118,7 @@ class BleMeshPlugin :
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methodChannel.setMethodCallHandler(null)
         eventChannel.setStreamHandler(null)
+        unregisterBluetoothReceiver()
         advertiser.stopAdvertising()
         scanner.stopScanning()
     }
@@ -103,10 +127,12 @@ class BleMeshPlugin :
         activity = binding.activity
         activityBinding = binding
         binding.addRequestPermissionsResultListener(this)
+        binding.addActivityResultListener(this)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
         activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding?.removeActivityResultListener(this)
         activity = null
         activityBinding = null
     }
@@ -117,16 +143,39 @@ class BleMeshPlugin :
 
     override fun onDetachedFromActivity() {
         activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding?.removeActivityResultListener(this)
         activity = null
         activityBinding = null
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         eventSink = events
+        registerBluetoothReceiver()
     }
 
     override fun onCancel(arguments: Any?) {
         eventSink = null
+        unregisterBluetoothReceiver()
+    }
+
+    private fun registerBluetoothReceiver() {
+        if (btReceiverRegistered) return
+        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(bluetoothStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            context.registerReceiver(bluetoothStateReceiver, filter)
+        }
+        btReceiverRegistered = true
+    }
+
+    private fun unregisterBluetoothReceiver() {
+        if (!btReceiverRegistered) return
+        try {
+            context.unregisterReceiver(bluetoothStateReceiver)
+        } catch (_: Exception) {
+        }
+        btReceiverRegistered = false
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -134,6 +183,7 @@ class BleMeshPlugin :
             "getCapabilities" -> result.success(buildCapabilities())
             "checkPermissions" -> result.success(hasAllBlePermissions())
             "requestPermissions" -> requestBlePermissions(result)
+            "requestEnableBluetooth" -> requestEnableBluetooth(result)
             "startAdvertising" -> {
                 val payload = call.argument<ByteArray>("payload")
                 val dutyMode = call.argument<Int>("dutyMode") ?: 1
@@ -162,6 +212,14 @@ class BleMeshPlugin :
                 result.success(true)
             }
             "startForegroundService" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !hasAllBlePermissions()) {
+                    result.error(
+                        "MISSING_PERMISSIONS",
+                        "Grant Bluetooth permissions before starting Foreground Service on Android 14+",
+                        null,
+                    )
+                    return
+                }
                 val title = call.argument<String>("title") ?: "AetherMesh Relay Active"
                 val body = call.argument<String>("body") ?: "Zero-knowledge BLE mesh relay running"
                 ForegroundService.start(context, title, body)
@@ -178,6 +236,40 @@ class BleMeshPlugin :
                 result.success(true)
             }
             else -> result.notImplemented()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun requestEnableBluetooth(result: MethodChannel.Result) {
+        val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        if (adapter == null) {
+            result.error("NO_ADAPTER", "Bluetooth adapter unavailable", null)
+            return
+        }
+        if (adapter.isEnabled) {
+            result.success(true)
+            return
+        }
+        val act = activity
+        if (act == null) {
+            result.error("NO_ACTIVITY", "Cannot open Bluetooth dialog without an attached Activity", null)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            result.error("MISSING_PERMISSIONS", "BLUETOOTH_CONNECT permission required first", null)
+            return
+        }
+        pendingBluetoothEnableResult = result
+        try {
+            act.startActivityForResult(
+                Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),
+                ENABLE_BT_REQUEST_CODE,
+            )
+        } catch (e: SecurityException) {
+            pendingBluetoothEnableResult = null
+            result.error("SECURITY_ERROR", e.message, null)
         }
     }
 
@@ -243,9 +335,17 @@ class BleMeshPlugin :
         return true
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        if (requestCode != ENABLE_BT_REQUEST_CODE) return false
+        pendingBluetoothEnableResult?.success(resultCode == Activity.RESULT_OK)
+        pendingBluetoothEnableResult = null
+        return true
+    }
+
     companion object {
         const val METHOD_CHANNEL = "com.blemash/ble_mesh/methods"
         const val EVENT_CHANNEL = "com.blemash/ble_mesh/events"
         private const val PERMISSION_REQUEST_CODE = 4108
+        private const val ENABLE_BT_REQUEST_CODE = 4109
     }
 }

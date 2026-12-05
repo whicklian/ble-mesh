@@ -121,6 +121,18 @@ class BlePlatform implements BleTransport {
     }
   }
 
+  Future<bool> requestEnableBluetooth() async {
+    if (_forceSimulation) return true;
+    try {
+      final res = await _methodChannel.invokeMethod<bool>('requestEnableBluetooth');
+      return res ?? false;
+    } on MissingPluginException {
+      return true;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<void> startForegroundService({
     required String title,
     required String body,
@@ -133,6 +145,8 @@ class BlePlatform implements BleTransport {
       });
     } on MissingPluginException {
       // No-op on desktop/web
+    } on PlatformException catch (e) {
+      throw BlePlatformException(e.code, e.message ?? 'Foreground service start failed');
     }
   }
 

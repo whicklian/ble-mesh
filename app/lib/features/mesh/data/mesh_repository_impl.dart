@@ -41,6 +41,12 @@ class MeshRepositoryImpl implements MeshRepository {
   Future<bool> requestPermissions() => _blePlatform.requestPermissions();
 
   @override
+  Future<bool> requestEnableBluetooth() => _blePlatform.requestEnableBluetooth();
+
+  @override
+  Stream<bool> get bluetoothStateChanges => _blePlatform.events.bluetoothStates;
+
+  @override
   Future<void> setForegroundServiceEnabled(bool enabled, {String? statusBody}) async {
     if (enabled) {
       await _blePlatform.startForegroundService(

@@ -10,6 +10,8 @@ abstract interface class MeshRepository {
   Future<BleCapabilities> getCapabilities();
   Future<bool> checkPermissions();
   Future<bool> requestPermissions();
+  Future<bool> requestEnableBluetooth();
+  Stream<bool> get bluetoothStateChanges;
   Future<void> setForegroundServiceEnabled(bool enabled, {String? statusBody});
   Future<void> setSimulationMode(bool enabled);
   bool get isSimulationMode;

@@ -27,6 +27,8 @@ class BleEventStream {
       StreamController<BleScannedPacket>.broadcast();
   final StreamController<BleAdvertisingStateEvent> _advController =
       StreamController<BleAdvertisingStateEvent>.broadcast();
+  final StreamController<bool> _btStateController =
+      StreamController<bool>.broadcast();
   final StreamController<String> _errorController =
       StreamController<String>.broadcast();
 
@@ -34,6 +36,7 @@ class BleEventStream {
 
   Stream<BleScannedPacket> get scannedPackets => _scanController.stream;
   Stream<BleAdvertisingStateEvent> get advertisingStates => _advController.stream;
+  Stream<bool> get bluetoothStates => _btStateController.stream;
   Stream<String> get errors => _errorController.stream;
 
   void startListening() {
@@ -86,6 +89,11 @@ class BleEventStream {
             ),
           );
         }
+      case 'bluetoothState':
+        final enabled = raw['enabled'] as bool? ?? false;
+        if (!_btStateController.isClosed) {
+          _btStateController.add(enabled);
+        }
       case 'error':
         final msg = raw['message'] as String? ?? 'Unknown BLE error';
         if (!_errorController.isClosed) {
@@ -99,6 +107,7 @@ class BleEventStream {
     _subscription = null;
     await _scanController.close();
     await _advController.close();
+    await _btStateController.close();
     await _errorController.close();
   }
 }
