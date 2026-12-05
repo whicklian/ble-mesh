@@ -97,55 +97,15 @@ class ContactsScreen extends StatelessWidget {
   }
 
   Future<void> _showDirectoryLookupDialog(BuildContext context) async {
-    final hintCtrl = TextEditingController();
-    final aliasCtrl = TextEditingController();
-    await showDialog<void>(
+    final result = await showDialog<({String hint, String alias})>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Lookup by 4-Byte Hint'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Resolves a 32-byte X25519 public key from the optional backend directory using only a 4-byte SHA-256 hint.',
-              style: TextStyle(fontSize: 12, color: AetherPalette.textMuted),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: hintCtrl,
-              style: const TextStyle(fontFamily: 'monospace'),
-              decoration: const InputDecoration(
-                labelText: '4-Byte Hint (8 hex chars)',
-                hintText: 'b7c8f753',
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: aliasCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Contact Alias',
-                hintText: 'BRAVO-02',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await context.read<ContactsController>().lookupDirectoryHint(
-                    hintCtrl.text,
-                    aliasCtrl.text,
-                  );
-            },
-            child: const Text('Resolve'),
-          ),
-        ],
-      ),
+      builder: (_) => const _DirectoryLookupDialog(),
     );
-    hintCtrl.dispose();
-    aliasCtrl.dispose();
+    if (result == null || !context.mounted) return;
+    await context.read<ContactsController>().lookupDirectoryHint(
+          result.hint,
+          result.alias,
+        );
   }
 
   @override
