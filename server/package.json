@@ -13,7 +13,7 @@
     "test:unit": "vitest run test/unit",
     "test:integration": "vitest run test/integration",
     "test:p99": "vitest run test/integration/p99.test.ts",
-    "db:seed": "node src/infra/db/seed.ts"
+    "db:seed": "npm run build && node dist/infra/db/seed.js"
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
