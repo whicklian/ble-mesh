@@ -12,6 +12,7 @@ export class DatabaseClient {
   constructor(connectionString: string) {
     this.pool = new Pool({
       connectionString,
+      min: 4,
       max: 20,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
