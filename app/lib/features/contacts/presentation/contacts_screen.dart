@@ -268,3 +268,68 @@ class ContactsScreen extends StatelessWidget {
     );
   }
 }
+
+class _DirectoryLookupDialog extends StatefulWidget {
+  const _DirectoryLookupDialog();
+
+  @override
+  State<_DirectoryLookupDialog> createState() => _DirectoryLookupDialogState();
+}
+
+class _DirectoryLookupDialogState extends State<_DirectoryLookupDialog> {
+  final TextEditingController _hintCtrl = TextEditingController();
+  final TextEditingController _aliasCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _hintCtrl.dispose();
+    _aliasCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Lookup by 4-Byte Hint'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Resolves a 32-byte X25519 public key from the optional backend directory using only a 4-byte SHA-256 hint.',
+            style: TextStyle(fontSize: 12, color: AetherPalette.textMuted),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _hintCtrl,
+            style: const TextStyle(fontFamily: 'monospace'),
+            decoration: const InputDecoration(
+              labelText: '4-Byte Hint (8 hex chars)',
+              hintText: 'b7c8f753',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _aliasCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Contact Alias',
+              hintText: 'BRAVO-02',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            (hint: _hintCtrl.text, alias: _aliasCtrl.text),
+          ),
+          child: const Text('Resolve'),
+        ),
+      ],
+    );
+  }
+}
