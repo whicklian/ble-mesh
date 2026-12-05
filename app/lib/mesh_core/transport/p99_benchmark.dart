@@ -411,16 +411,16 @@ abstract final class MeshP99Benchmark {
   }
 
   static Future<MeshP99SuiteResult> runSuite({bool compactMobile = false}) async {
-    final framing = benchmarkFraming(iterations: compactMobile ? 500 : 2000);
-    final chunking = benchmarkChunkAndReassemble(iterations: compactMobile ? 150 : 500);
-    final routing = benchmarkDedupAndScheduler(iterations: compactMobile ? 500 : 2000);
+    final framing = benchmarkFraming(iterations: compactMobile ? 400 : 2000);
+    final chunking = benchmarkChunkAndReassemble(iterations: compactMobile ? 120 : 500);
+    final routing = benchmarkDedupAndScheduler(iterations: compactMobile ? 400 : 2000);
     final e2ee = await benchmarkE2eeSealOpen(
-      iterations: compactMobile ? 16 : 100,
-      warmup: compactMobile ? 4 : 8,
+      iterations: compactMobile ? 8 : 100,
+      warmup: compactMobile ? 2 : 8,
     );
     final fiveNode = await benchmarkFiveNodeMesh(
-      dmMessages: compactMobile ? 8 : 25,
-      broadcasts: compactMobile ? 6 : 15,
+      dmMessages: compactMobile ? 4 : 25,
+      broadcasts: compactMobile ? 4 : 15,
     );
     return MeshP99SuiteResult(
       framing: framing,

@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../../infrastructure/ble/ble_platform.dart';
@@ -142,7 +143,7 @@ class MeshRepositoryImpl implements MeshRepository {
         return 'Phase 3+4 Relay OK: A offline, B relayed $relayQueued encrypted frame(s) (B saw $bPlaintextCount plaintext), C decrypted=$cDelivered';
 
       case 'phase5_p99_bench':
-        final suite = await MeshP99Benchmark.runSuite(compactMobile: true);
+        final suite = await Isolate.run(() => MeshP99Benchmark.runSuite(compactMobile: true));
         return suite.toMultilineReport();
 
       default:
