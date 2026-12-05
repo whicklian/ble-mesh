@@ -176,6 +176,10 @@ class MeshScreen extends StatelessWidget {
                       label: const Text('Phase 3+4: A->B->C Relay'),
                       onPressed: () => ctrl.runLabScenario('phase3_relay_3node'),
                     ),
+                    ActionChip(
+                      label: const Text('Phase 5: P99 Bench'),
+                      onPressed: () => ctrl.runLabScenario('phase5_p99_bench'),
+                    ),
                   ],
                 ),
                 if (ctrl.lastLabOutput != null) ...[

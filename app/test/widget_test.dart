@@ -65,6 +65,12 @@ void main() {
     await _pumpUntilFound(tester, find.textContaining('Phase 2 Chunking OK'));
     expect(find.textContaining('Phase 2 Chunking OK'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Phase 5: P99 Bench'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Phase 5: P99 Bench'));
+    await _pumpUntilFound(tester, find.textContaining('Phase 5 P99 Benchmark PASS'));
+    expect(find.textContaining('Phase 5 P99 Benchmark PASS'), findsOneWidget);
+
     // Visit Contacts & Radio tabs, plus Hint Lookup dialog lifecycle
     await tester.tap(find.text('Contacts'));
     await tester.pump(const Duration(milliseconds: 100));

@@ -10,6 +10,7 @@ import '../../../mesh_core/framing/serializer.dart';
 import '../../../mesh_core/routing/dedup.dart';
 import '../../../mesh_core/routing/scheduler.dart';
 import '../../../mesh_core/transport/ble_transport.dart';
+import '../../../mesh_core/transport/p99_benchmark.dart';
 import '../domain/mesh_repository.dart';
 
 class MeshRepositoryImpl implements MeshRepository {
@@ -139,6 +140,10 @@ class MeshRepositoryImpl implements MeshRepository {
         await nC.dispose();
         await net.dispose();
         return 'Phase 3+4 Relay OK: A offline, B relayed $relayQueued encrypted frame(s) (B saw $bPlaintextCount plaintext), C decrypted=$cDelivered';
+
+      case 'phase5_p99_bench':
+        final suite = await MeshP99Benchmark.runSuite(compactMobile: true);
+        return suite.toMultilineReport();
 
       default:
         return 'Unknown scenario: $scenarioId';
