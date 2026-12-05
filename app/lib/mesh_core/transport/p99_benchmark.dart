@@ -164,6 +164,17 @@ abstract final class MeshP99Benchmark {
     double slaUs = 5000.0,
   }) {
     final msg500 = 'M' * 500;
+    for (var w = 0; w < 32; w++) {
+      final warmBuf = ReassemblyBuffer();
+      final warmChunks = MessageChunker.chunkText(
+        text: msg500,
+        messageId: w + 900000,
+        recipientHint: RecipientHint.broadcast,
+      );
+      warmBuf.add(warmChunks[2]);
+      warmBuf.add(warmChunks[0]);
+      warmBuf.add(warmChunks[1]);
+    }
     final latenciesUs = <int>[];
     final sw = Stopwatch();
 
@@ -204,6 +215,27 @@ abstract final class MeshP99Benchmark {
     final cache = SeenPacketCache(maxEntries: 512);
     final scheduler = RelayScheduler(maxQueueSize: 256, defaultMaxAttempts: 1);
     final payload = Uint8List.fromList([1, 2, 3, 4]);
+
+    final warmCache = SeenPacketCache(maxEntries: 64);
+    final warmSched = RelayScheduler(maxQueueSize: 32, defaultMaxAttempts: 1);
+    for (var w = 0; w < 48; w++) {
+      final wp = MeshPacket(
+        packetType: PacketType.broadcast,
+        encrypted: false,
+        messageId: w + 1,
+        chunkIndex: 0,
+        chunkTotal: 1,
+        recipientHint: RecipientHint.broadcast,
+        codec: PacketCodec.rawUtf8,
+        priority: w % 4,
+        payload: payload,
+      );
+      if (!warmCache.markSeenOrCheckDuplicate(wp.messageId, 0, nowMs: w)) {
+        warmSched.enqueue(wp, nowMs: w);
+      }
+      final due = warmSched.nextDue(nowMs: w);
+      if (due != null) warmSched.markTransmitted(due.queueId, nowMs: w);
+    }
 
     final latenciesUs = <int>[];
     final sw = Stopwatch();
@@ -337,14 +369,8 @@ abstract final class MeshP99Benchmark {
       }
 
       final stealthAdapted = nodes[4].profile == DutyCycleProfile.stealth;
-      final latenciesUs = <int>[];
-      final sw = Stopwatch();
-
-      for (var i = 0; i < dmMessages; i++) {
-        final payload = 'STRESS-DM-$i: emergency beacon payload';
+      Future<void> deliverMultiHopDm(String payload) async {
         final beforeCount = receivedByNode[4]!.length;
-        sw.reset();
-        sw.start();
         await nodes[0].sendDirectMessage(
           plaintext: payload,
           recipientX25519PublicKey: identities[4].x25519PublicKey,
@@ -355,11 +381,24 @@ abstract final class MeshP99Benchmark {
           }
           await Future<void>.delayed(Duration.zero);
         }
-        sw.stop();
         if (receivedByNode[4]!.length != beforeCount + 1 ||
             receivedByNode[4]!.last.body != payload) {
-          throw StateError('5-node multi-hop DM delivery failed on message $i');
+          throw StateError('5-node multi-hop DM delivery failed: $payload');
         }
+      }
+
+      // Warmup relay stream & scheduler JIT paths before timing
+      await deliverMultiHopDm('WARMUP-DM-0');
+
+      final latenciesUs = <int>[];
+      final sw = Stopwatch();
+
+      for (var i = 0; i < dmMessages; i++) {
+        final payload = 'STRESS-DM-$i: emergency beacon payload';
+        sw.reset();
+        sw.start();
+        await deliverMultiHopDm(payload);
+        sw.stop();
         latenciesUs.add(sw.elapsedMicroseconds);
       }
 
