@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle outer radar ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.45"
+        android:strokeColor="#FFFFFF" />
+    <!-- Interlocking Bluetooth-mesh bindrune -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L54,81 M54,27 L70,42 L40,66 L54,81 M54,27 L38,42 L68,66 L54,81"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Central node + side beacon dots -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,51 A3,3 0 1,1 53.99,51 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,44 A2.6,2.6 0 1,1 36.99,44 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M71,64 A2.6,2.6 0 1,1 70.99,64 Z" />
+</vector>
