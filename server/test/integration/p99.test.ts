@@ -42,10 +42,16 @@ describe('Server P99 Latency SLA Benchmarks', () => {
         return { pkHex: pk.toString('hex'), hint };
       });
 
-      // Warmup HTTP keep-alive pool across 16 concurrent connections
-      await Promise.all(
-        Array.from({ length: 16 }, () => fetch(`${baseUrl}/health`)),
-      );
+      // Warmup HTTP keep-alive pool and route/Zod schemas across concurrent connections
+      await Promise.all([
+        ...Array.from({ length: 16 }, () => fetch(`${baseUrl}/health`)),
+        fetch(`${baseUrl}/v1/directory/00000000`),
+        fetch(`${baseUrl}/v1/packets/validate`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ wireBase64: dmFixture.wireBase64 }),
+        }),
+      ]);
 
       const durationsMs: number[] = [];
 
